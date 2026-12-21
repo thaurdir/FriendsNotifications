@@ -83,6 +83,9 @@ DerivedDataCache/*
 # RiderLink plugin (if installed into the project instead of the engine)
 Plugins/Developer/RiderLink/
 
+# Per-user test assets the editor creates under Content/Developers/<user>
+Content/Developers/
+
 # Localization gather reports (word counts and conflicts), regenerated on every gather
 Content/Localization/Game/Game.csv
 Content/Localization/Game/Game_Conflicts.txt

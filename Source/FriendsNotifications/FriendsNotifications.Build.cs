@@ -7,8 +7,23 @@ public class FriendsNotifications : ModuleRules
 	public FriendsNotifications(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		
+		// Lets any file include headers by module-relative path
+		PublicIncludePaths.Add(ModuleDirectory);
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
+		PublicDependencyModuleNames.AddRange(new string[]
+		{
+			"Core",
+			"CoreUObject",
+			"Engine",
+			"InputCore",
+			"DeveloperSettings",
+
+			"HTTP",
+			"Json",
+			"JsonUtilities",
+			"WebSockets"
+		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 
