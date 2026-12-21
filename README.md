@@ -49,14 +49,37 @@ _Diagrams and a walkthrough of how one event flows from the server to the screen
 3. Open `FriendsNotifications.sln`, set the configuration to **Development Editor**, and build.
 4. Launch the editor from Visual Studio, or open `FriendsNotifications.uproject` directly.
 
-Instructions for starting the mock server will be added along with it.
+### Mock server
+
+Start the server before playing in the editor. From the repository root, set it up once:
+
+```powershell
+python -m venv MockServer/.venv
+MockServer/.venv/Scripts/python -m pip install -r MockServer/requirements.txt
+```
+
+Then run it (it listens on `http://127.0.0.1:8765` until you press Ctrl+C):
+
+```powershell
+MockServer/.venv/Scripts/python MockServer/server.py
+```
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /friends?cursor=<c>&limit=<n>` | A page of friends sorted by id (default 25, at most 100), plus `nextCursor` (`null` on the last page) |
+| `POST /party/invite` | Body `{"friendId": "u0001"}`. Returns 200, or 409 about 20% of the time to simulate a rejected invite |
+| `WS /events` | Pushes `presence` and `notification` events every 2–5 seconds. Each has a `seq` number, so a gap means events were missed |
+| `GET /debug?latencyMs=<ms>&failureRate=<0-1>` | Adds latency to every other request and fails a share of them with 503. With no parameters, shows the current settings |
+| `POST /debug/drop` | Closes every open WebSocket connection |
+
+The friends are generated with a fixed seed, so the list is the same on every start. Presence keeps changing while the server runs, even with no client connected.
 
 ## Project layout
 
 ```
 Config/                       Engine, game, and editor settings
 Content/                      Widgets and maps (Git LFS)
-MockServer/                   Local mock server (planned)
+MockServer/                   Local mock server (Python, aiohttp)
 Source/FriendsNotifications/  C++ game module (networking client, store, and UI code)
 ```
 

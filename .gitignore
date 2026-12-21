@@ -92,3 +92,7 @@ Content/Localization/**/*.mo
 
 # Profiling Data
 Profiling/*
+
+# ---- Mock server ----
+MockServer/.venv/
+__pycache__/
