@@ -6,9 +6,9 @@
 #include "Friends/FriendTypes.h"
 #include "FriendsSubsystem.generated.h"
 
-/**
- * Owns the player's friend list and fetches it a page at a time from the friends service.
- */
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsAdded, const TArray<FFriend>& /*NewFriends*/);
+
+/** Owns the player's friend list and fetches it a page at a time from the friends service. */
 UCLASS()
 class FRIENDSNOTIFICATIONS_API UFriendsSubsystem : public UGameInstanceSubsystem
 {
@@ -17,6 +17,12 @@ class FRIENDSNOTIFICATIONS_API UFriendsSubsystem : public UGameInstanceSubsystem
 public:
 	UFUNCTION(BlueprintCallable, Category = "Friends")
 	void FetchNextPage();
+	
+	// Broadcast after each page loads, with only the newly added friends
+	FOnFriendsAdded OnFriendsAdded;
+	
+	UFUNCTION(BlueprintCallable, Category = "Friends")
+	const TArray<FFriend>& GetFriends() const { return Friends; }
 	
 private:
 	void OnFetchNextPageResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);

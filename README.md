@@ -2,7 +2,7 @@
 
 A console-style friends list with live notifications for Unreal Engine 5.8, built in C++ and UMG against a small local mock server. I'm building it as a hands-on way to learn app-style client networking in Unreal: REST requests, a client cache, a WebSocket event feed, and recovering when the connection drops or the server fails.
 
-> **Status:** early work in progress. The project skeleton is in place; the mock server and Phase 1 are next. See [Roadmap](#roadmap).
+> **Status:** work in progress. The mock server and the paginated friends list work; the client cache is next. The sections below describe the finished design, so some of it isn't built yet. See [Roadmap](#roadmap).
 
 ## What it will include
 
@@ -85,7 +85,7 @@ Source/FriendsNotifications/  C++ game module (networking client, store, and UI 
 
 ## Roadmap
 
-- [ ] **1. Paginated friends list:** fetch pages over REST with a cursor and load the next page on scroll
+- [x] **1. Paginated friends list:** fetch pages over REST with a cursor and load the next page on scroll
 - [ ] **2. Client cache:** in-memory pages with a time-to-live and stale-while-revalidate
 - [ ] **3. WebSocket event feed:** apply presence changes and notifications to a single store
 - [ ] **4. Reconnect with backoff:** exponential backoff with jitter, then resync after reconnecting

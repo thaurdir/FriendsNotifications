@@ -1,22 +1,24 @@
 #include "Friends/FriendsSubsystem.h"
+
+#include "FriendsLog.h"
 #include "HttpModule.h"
 #include "JsonObjectConverter.h"
 #include "PlatformHttp.h"
 #include "Interfaces/IHttpResponse.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogFriends, Log, All);
+DEFINE_LOG_CATEGORY(LogFriends);
 
 void UFriendsSubsystem::FetchNextPage()
 {
 	if (bRequestInFlight)
 	{
-		UE_LOG(LogFriends, Warning, TEXT("FetchNextPage request is already in flight. Skipping FetchNextPage request."));
+		UE_LOG(LogFriends, Verbose, TEXT("FetchNextPage request is already in flight. Skipping FetchNextPage request."));
 		return;
 	}
 	
 	if (!bHasMorePages)
 	{
-		UE_LOG(LogFriends, Warning, TEXT("There are no more pages. Skipping FetchNextPage request."));
+		UE_LOG(LogFriends, Verbose, TEXT("There are no more pages. Skipping FetchNextPage request."));
 		return;
 	}
 	
@@ -71,6 +73,8 @@ void UFriendsSubsystem::OnFetchNextPageResponseReceived(FHttpRequestPtr Request,
 
 				UE_LOG(LogFriends, Log, TEXT("Fetched %d friends (%d total), more pages: %s"),
 					OutFriendsPage.Friends.Num(), Friends.Num(), bHasMorePages ? TEXT("yes") : TEXT("no"));
+				
+				OnFriendsAdded.Broadcast(OutFriendsPage.Friends);
 			}
 			else
 			{
