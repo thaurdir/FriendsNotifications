@@ -1,10 +1,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Interfaces/IHttpRequest.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Friends/FriendTypes.h"
 #include "FriendsSubsystem.generated.h"
+
+class FFriendsApiClient;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsAdded, const TArray<FFriend>& /*NewFriends*/);
 
@@ -15,6 +16,8 @@ class FRIENDSNOTIFICATIONS_API UFriendsSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 	
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	
 	UFUNCTION(BlueprintCallable, Category = "Friends")
 	void FetchNextPage();
 	
@@ -25,7 +28,9 @@ public:
 	const TArray<FFriend>& GetFriends() const { return Friends; }
 	
 private:
-	void OnFetchNextPageResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bWasSuccessful);
+	void OnFetchNextPageResponseReceived(bool bSuccess, const FFriendsPage& Page);
+	
+	TSharedPtr<FFriendsApiClient> ApiClient;
 	
 	TArray<FFriend> Friends;
 	FString NextCursor;
