@@ -13,6 +13,7 @@ void UFriendsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	FriendsEventFeed = MakeShared<FFriendsEventFeed>();
 	
 	FriendsEventFeed->OnPresenceEvent.BindUObject(this, &UFriendsSubsystem::OnPresenceEventReceived);
+	FriendsEventFeed->OnNotificationEvent.BindUObject(this, &UFriendsSubsystem::OnNotificationEventReceived);
 	FriendsEventFeed->Connect();
 }
 
@@ -139,4 +140,10 @@ void UFriendsSubsystem::OnPresenceEventReceived(const FPresenceEvent& Event)
 	UE_LOG(LogFriends, Log, TEXT("Presence event received: %s is %s"), *ExistingFriend->DisplayName, *ExistingFriend->Status);
 
 	OnFriendsUpdated.Broadcast({ *ExistingFriend });
+}
+
+void UFriendsSubsystem::OnNotificationEventReceived(const FNotificationEvent& Event)
+{
+	UE_LOG(LogFriends, Log, TEXT("Notification event received. Text: %s"), *Event.Text);
+	OnNotificationReceived.Broadcast(Event);
 }

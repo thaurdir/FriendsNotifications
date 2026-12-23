@@ -6,6 +6,7 @@
 class IWebSocket;
 
 DECLARE_DELEGATE_OneParam(FOnPresenceEvent, const FPresenceEvent& /*Event*/);
+DECLARE_DELEGATE_OneParam(FOnNotificationEvent, const FNotificationEvent& /*Event*/);
 
 /** Holds the WebSocket connection and turns its messages into typed events. Holds no friend state. */
 class FFriendsEventFeed : public TSharedFromThis<FFriendsEventFeed>
@@ -15,6 +16,7 @@ public:
 	void Disconnect();
 
 	FOnPresenceEvent OnPresenceEvent;
+	FOnNotificationEvent OnNotificationEvent;
 
 private:
 	void HandleConnected();

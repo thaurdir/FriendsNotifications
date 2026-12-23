@@ -10,6 +10,7 @@ class FFriendsEventFeed;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsAdded, const TArray<FFriend>& /*NewFriends*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsUpdated, const TArray<FFriend>& /*UpdatedFriends*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnNotificationReceived, const FNotificationEvent& /*Event*/);
 
 /** When a loaded page was last fetched, and the cursor to fetch it again. */
 struct FLoadedPage
@@ -42,6 +43,9 @@ public:
 	// Broadcast after a loaded page is refreshed, with that page's friends
 	FOnFriendsUpdated OnFriendsUpdated;
 	
+	// Broadcast after receiving a notification
+	FOnNotificationReceived OnNotificationReceived;
+	
 	UFUNCTION(BlueprintCallable, Category = "Friends")
 	const TArray<FFriend>& GetFriends() const { return Friends; }
 	
@@ -49,6 +53,7 @@ private:
 	void OnFetchNextPageResponseReceived(bool bSuccess, const FFriendsPage& Page);
 	void OnRefreshPageResponseReceived(bool bSuccess, const FFriendsPage& Page, int32 PageIndex);
 	void OnPresenceEventReceived(const FPresenceEvent& Event);
+	void OnNotificationEventReceived(const FNotificationEvent& Event);
 	
 	TSharedPtr<FFriendsApiClient> ApiClient;
 	TSharedPtr<FFriendsEventFeed> FriendsEventFeed;

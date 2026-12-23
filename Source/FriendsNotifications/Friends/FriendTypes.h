@@ -50,3 +50,27 @@ struct FPresenceEvent
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
 	FDateTime LastOnline;
 };
+
+USTRUCT(BlueprintType)
+struct FNotificationEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	int32 Seq = 0;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString Id;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString Kind;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString FriendId;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString Text;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FDateTime Time;
+};

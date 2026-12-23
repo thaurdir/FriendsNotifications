@@ -6,6 +6,21 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
+namespace
+{
+	template <typename EventType>
+	bool ParseEvent(const TSharedRef<FJsonObject>& JsonObject, EventType& OutEvent)
+	{
+		FText FailReason;
+		if (!FJsonObjectConverter::JsonObjectToUStruct(JsonObject, &OutEvent, 0, 0, false, &FailReason))
+		{
+			UE_LOG(LogFriends, Error, TEXT("Failed to parse %s. Error: %s"), *EventType::StaticStruct()->GetName(), *FailReason.ToString());
+			return false;
+		}
+		return true;
+	}
+}
+
 void FFriendsEventFeed::Connect()
 {
 	Socket = FWebSocketsModule::Get().CreateWebSocket(TEXT("ws://127.0.0.1:8765/events"));
@@ -56,25 +71,19 @@ void FFriendsEventFeed::HandleMessage(const FString& Message)
 	
 	if (Type == TEXT("presence"))
 	{
-		FPresenceEvent PresenceEvent;
-		FText OutFailReason;
-		
-		bool bSuccess = FJsonObjectConverter::JsonObjectToUStruct<FPresenceEvent>(
-			JsonObject.ToSharedRef(),
-			&PresenceEvent,
-			0,
-			0,
-			false,
-			&OutFailReason
-		);
-
-		if (!bSuccess)
+		FPresenceEvent PresenceEvent;		
+		if (ParseEvent(JsonObject.ToSharedRef(), PresenceEvent))
 		{
-			UE_LOG(LogFriends, Error, TEXT("Event feed failed to parse FPresenceEvent from presence message. Error: %s"), *OutFailReason.ToString());
-			return;
+			OnPresenceEvent.ExecuteIfBound(PresenceEvent);
 		}
-		
-		OnPresenceEvent.ExecuteIfBound(PresenceEvent);
+	}
+	else if (Type == TEXT("notification"))
+	{
+		FNotificationEvent NotificationEvent;
+		if (ParseEvent(JsonObject.ToSharedRef(), NotificationEvent))
+		{
+			OnNotificationEvent.ExecuteIfBound(NotificationEvent);
+		}
 	}
 	else
 	{
