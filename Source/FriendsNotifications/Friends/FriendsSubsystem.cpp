@@ -1,7 +1,7 @@
 #include "Friends/FriendsSubsystem.h"
-
 #include "FriendsLog.h"
 #include "Net/FriendsApiClient.h"
+#include "Net/FriendsEventFeed.h"
 
 DEFINE_LOG_CATEGORY(LogFriends);
 
@@ -10,6 +10,16 @@ void UFriendsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	
 	ApiClient = MakeShared<FFriendsApiClient>();
+	FriendsEventFeed = MakeShared<FFriendsEventFeed>();
+	
+	FriendsEventFeed->OnPresenceEvent.BindUObject(this, &UFriendsSubsystem::OnPresenceEventReceived);
+	FriendsEventFeed->Connect();
+}
+
+void UFriendsSubsystem::Deinitialize()
+{
+	FriendsEventFeed->Disconnect();
+	Super::Deinitialize();
 }
 
 void UFriendsSubsystem::FetchNextPage()
@@ -107,4 +117,26 @@ void UFriendsSubsystem::OnRefreshPageResponseReceived(bool bSuccess, const FFrie
 	{
 		UE_LOG(LogFriends, Verbose, TEXT("Unable to refresh page."));
 	}
+}
+
+void UFriendsSubsystem::OnPresenceEventReceived(const FPresenceEvent& Event)
+{
+	FFriend* ExistingFriend = Friends.FindByPredicate([&Event](const FFriend& Friend)
+	{
+		return Friend.Id == Event.FriendId;
+	});
+
+	if (!ExistingFriend)
+	{
+		// Not loaded yet. Their page will have the right status when it's fetched.
+		UE_LOG(LogFriends, Verbose, TEXT("Presence event received: %s isn't loaded, skipping."), *Event.FriendId);
+		return;
+	}
+
+	ExistingFriend->Status = Event.Status;
+	ExistingFriend->LastOnline = Event.LastOnline;
+
+	UE_LOG(LogFriends, Log, TEXT("Presence event received: %s is %s"), *ExistingFriend->DisplayName, *ExistingFriend->Status);
+
+	OnFriendsUpdated.Broadcast({ *ExistingFriend });
 }

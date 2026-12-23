@@ -6,6 +6,7 @@
 #include "FriendsSubsystem.generated.h"
 
 class FFriendsApiClient;
+class FFriendsEventFeed;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsAdded, const TArray<FFriend>& /*NewFriends*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsUpdated, const TArray<FFriend>& /*UpdatedFriends*/);
@@ -26,6 +27,7 @@ class FRIENDSNOTIFICATIONS_API UFriendsSubsystem : public UGameInstanceSubsystem
 	
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
 	
 	UFUNCTION(BlueprintCallable, Category = "Friends")
 	void FetchNextPage();
@@ -46,8 +48,10 @@ public:
 private:
 	void OnFetchNextPageResponseReceived(bool bSuccess, const FFriendsPage& Page);
 	void OnRefreshPageResponseReceived(bool bSuccess, const FFriendsPage& Page, int32 PageIndex);
+	void OnPresenceEventReceived(const FPresenceEvent& Event);
 	
 	TSharedPtr<FFriendsApiClient> ApiClient;
+	TSharedPtr<FFriendsEventFeed> FriendsEventFeed;
 	
 	TArray<FFriend> Friends;
 	TArray<FLoadedPage> LoadedPages;

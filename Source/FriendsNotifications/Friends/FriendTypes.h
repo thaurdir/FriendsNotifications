@@ -32,3 +32,21 @@ struct FFriendsPage
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
 	FString NextCursor;
 };
+
+USTRUCT(BlueprintType)
+struct FPresenceEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	int32 Seq = 0;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString FriendId;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FString Status;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Friends")
+	FDateTime LastOnline;
+};
