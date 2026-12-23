@@ -54,6 +54,7 @@ private:
 	void OnRefreshPageResponseReceived(bool bSuccess, const FFriendsPage& Page, int32 PageIndex);
 	void OnPresenceEventReceived(const FPresenceEvent& Event);
 	void OnNotificationEventReceived(const FNotificationEvent& Event);
+	void OnEventFeedReconnected();
 	
 	TSharedPtr<FFriendsApiClient> ApiClient;
 	TSharedPtr<FFriendsEventFeed> FriendsEventFeed;

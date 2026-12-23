@@ -14,6 +14,7 @@ void UFriendsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	
 	FriendsEventFeed->OnPresenceEvent.BindUObject(this, &UFriendsSubsystem::OnPresenceEventReceived);
 	FriendsEventFeed->OnNotificationEvent.BindUObject(this, &UFriendsSubsystem::OnNotificationEventReceived);
+	FriendsEventFeed->OnReconnected.BindUObject(this, &UFriendsSubsystem::OnEventFeedReconnected);
 	FriendsEventFeed->Connect();
 }
 
@@ -62,7 +63,7 @@ void UFriendsSubsystem::RefreshStalePages()
 		}
 	}
 	
-	UE_LOG(LogFriends, Log, TEXT("Opened with %d pages: %d fresh, %d refreshing."),
+	UE_LOG(LogFriends, Log, TEXT("Page cache: %d pages, %d fresh, %d refreshing."),
 		LoadedPages.Num(), Hits, Misses);
 }
 
@@ -146,4 +147,21 @@ void UFriendsSubsystem::OnNotificationEventReceived(const FNotificationEvent& Ev
 {
 	UE_LOG(LogFriends, Log, TEXT("Notification event received. Text: %s"), *Event.Text);
 	OnNotificationReceived.Broadcast(Event);
+}
+
+void UFriendsSubsystem::OnEventFeedReconnected()
+{
+	if (Friends.IsEmpty())
+	{
+		FetchNextPage();
+	}
+	else
+	{
+		for (FLoadedPage& LoadedPage : LoadedPages)
+		{
+			LoadedPage.FetchedAt = 0.0;
+		}
+		
+		RefreshStalePages();
+	}
 }

@@ -23,6 +23,24 @@ namespace
 
 void FFriendsEventFeed::Connect()
 {
+	bWantsConnection = true;
+	OpenSocket();
+}
+
+void FFriendsEventFeed::Disconnect()
+{
+	bWantsConnection = false;
+	FTSTicker::RemoveTicker(ReconnectHandle);
+	
+	if (Socket.IsValid())
+	{
+		Socket->Close();
+		Socket.Reset();
+	}
+}
+
+void FFriendsEventFeed::OpenSocket()
+{
 	Socket = FWebSocketsModule::Get().CreateWebSocket(TEXT("ws://127.0.0.1:8765/events"));
 
 	Socket->OnConnected().AddSP(this, &FFriendsEventFeed::HandleConnected);
@@ -33,28 +51,26 @@ void FFriendsEventFeed::Connect()
 	Socket->Connect();
 }
 
-void FFriendsEventFeed::Disconnect()
-{
-	if (Socket.IsValid())
-	{
-		Socket->Close();
-		Socket.Reset();
-	}
-}
-
 void FFriendsEventFeed::HandleConnected()
 {
 	UE_LOG(LogFriends, Log, TEXT("Event feed connected."));
+	if (ReconnectAttempts > 0)
+	{
+		ReconnectAttempts = 0;
+		OnReconnected.ExecuteIfBound();
+	}
 }
 
 void FFriendsEventFeed::HandleConnectionError(const FString& Error)
 {
 	UE_LOG(LogFriends, Error, TEXT("Event feed failed to connect. Error: %s"), *Error);
+	ScheduleReconnect();
 }
 
 void FFriendsEventFeed::HandleClosed(int32 StatusCode, const FString& Reason, bool bWasClean)
 {
 	UE_LOG(LogFriends, Log, TEXT("Event feed closed. Code: %d, reason: %s, clean: %s"), StatusCode, *Reason, bWasClean ? TEXT("yes") : TEXT("no"));
+	ScheduleReconnect();
 }
 
 void FFriendsEventFeed::HandleMessage(const FString& Message)
@@ -64,6 +80,16 @@ void FFriendsEventFeed::HandleMessage(const FString& Message)
 	{
 		UE_LOG(LogFriends, Error, TEXT("Event feed failed to parse message from socket."));
 		return;
+	}
+	
+	int32 Seq = 0;
+	if (JsonObject->TryGetNumberField(TEXT("seq"), Seq))
+	{
+		if (LastSeq > 0 && Seq > LastSeq + 1)
+		{
+			UE_LOG(LogFriends, Log, TEXT("Event feed missed %d events."), Seq - LastSeq - 1);
+		}
+		LastSeq = Seq;
 	}
 
 	FString Type;
@@ -89,4 +115,32 @@ void FFriendsEventFeed::HandleMessage(const FString& Message)
 	{
 		UE_LOG(LogFriends, Verbose, TEXT("Event feed received unknown message type: %s"), *Type);
 	}
+}
+
+void FFriendsEventFeed::ScheduleReconnect()
+{
+	if (!bWantsConnection)
+	{
+		return;
+	}
+
+	constexpr float BaseDelay = 1.0f;
+	constexpr float MaxDelay = 30.0f;
+
+	// 1, 2, 4, 8... seconds, up to the cap
+	const float Backoff = FMath::Min(BaseDelay * FMath::Pow(2.0f, ReconnectAttempts), MaxDelay);
+
+	// Wait between half and all of that, so clients don't all return at once
+	const float Delay = FMath::FRandRange(Backoff * 0.5f, Backoff);
+	ReconnectAttempts++;
+
+	UE_LOG(LogFriends, Log, TEXT("Event feed reconnecting in %.1f seconds (attempt %d)."), Delay, ReconnectAttempts);
+	ReconnectHandle = FTSTicker::GetCoreTicker().AddTicker(
+		FTickerDelegate::CreateSP(this, &FFriendsEventFeed::HandleReconnectTimer), Delay);
+}
+
+bool FFriendsEventFeed::HandleReconnectTimer(float DeltaTime)
+{
+	OpenSocket();
+	return false;
 }
