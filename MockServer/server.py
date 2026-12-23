@@ -169,14 +169,24 @@ async def get_debug(request):
     return web.json_response(debug)
 
 
-async def drop_sockets(request):
+async def close_sockets(reason: bytes) -> int:
     count = len(sockets)
-    await asyncio.gather(*(ws.close(code=WSCloseCode.GOING_AWAY, message=b"debug drop") for ws in list(sockets)))
-    return web.json_response({"dropped": count})
+    await asyncio.gather(*(ws.close(code=WSCloseCode.GOING_AWAY, message=reason) for ws in list(sockets)))
+    return count
+
+
+async def drop_sockets(request):
+    return web.json_response({"dropped": await close_sockets(b"debug drop")})
+
+
+async def on_shutdown(app):
+    # Without this, Ctrl+C can wait a minute or more for open WebSocket connections to end by themselves
+    await close_sockets(b"server shutdown")
 
 
 app = web.Application(middlewares=[fault_injection])
 app.cleanup_ctx.append(push_events)
+app.on_shutdown.append(on_shutdown)
 app.add_routes([
     web.get("/friends", get_friends),
     web.post("/party/invite", party_invite),
