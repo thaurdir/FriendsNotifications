@@ -8,6 +8,15 @@
 class FFriendsApiClient;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsAdded, const TArray<FFriend>& /*NewFriends*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnFriendsUpdated, const TArray<FFriend>& /*UpdatedFriends*/);
+
+/** When a loaded page was last fetched, and the cursor to fetch it again. */
+struct FLoadedPage
+{
+	FString Cursor; // empty for the first page
+	double FetchedAt = 0.0;
+	bool bRefreshing = false;
+};
 
 /** Owns the player's friend list and fetches it a page at a time from the friends service. */
 UCLASS()
@@ -24,15 +33,25 @@ public:
 	// Broadcast after each page loads, with only the newly added friends
 	FOnFriendsAdded OnFriendsAdded;
 	
+	// Refetches loaded pages older than the time-to-live. Current data stays visible meanwhile.
+	UFUNCTION(BlueprintCallable, Category = "Friends")
+	void RefreshStalePages();
+
+	// Broadcast after a loaded page is refreshed, with that page's friends
+	FOnFriendsUpdated OnFriendsUpdated;
+	
 	UFUNCTION(BlueprintCallable, Category = "Friends")
 	const TArray<FFriend>& GetFriends() const { return Friends; }
 	
 private:
 	void OnFetchNextPageResponseReceived(bool bSuccess, const FFriendsPage& Page);
+	void OnRefreshPageResponseReceived(bool bSuccess, const FFriendsPage& Page, int32 PageIndex);
 	
 	TSharedPtr<FFriendsApiClient> ApiClient;
 	
 	TArray<FFriend> Friends;
+	TArray<FLoadedPage> LoadedPages;
+	
 	FString NextCursor;
 	bool bRequestInFlight = false;
 	bool bHasMorePages = true;

@@ -3,12 +3,17 @@
 #include "FriendsLog.h"
 #include "UI/FriendListItem.h"
 
+void UFriendRowWidget::SetFriend(const FFriend& Friend)
+{
+	NameText->SetText(FText::FromString(Friend.DisplayName));
+	StatusText->SetText(FText::FromString(Friend.Status));
+}
+
 void UFriendRowWidget::NativeOnListItemObjectSet(UObject* ListItemObject)
 {
 	if(UFriendListItem* FriendListItem = Cast<UFriendListItem>(ListItemObject))
 	{
-		NameText->SetText(FText::FromString(FriendListItem->Friend.DisplayName));
-		StatusText->SetText(FText::FromString(FriendListItem->Friend.Status));	
+		SetFriend(FriendListItem->Friend);
 	}
 	else
 	{

@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "FriendsPanelWidget.generated.h"
 
+class UFriendListItem;
 class UListView;
 class UFriendsSubsystem;
 struct FFriend;
@@ -24,7 +25,12 @@ protected:
 private:
 	void HandleFriendsAdded(const TArray<FFriend>& NewFriends);
 	void HandleListScrolled(float ItemOffset, float DistanceRemaining);
-
+	void HandleFriendsUpdated(const TArray<FFriend>& UpdatedFriends);
+	
 	UPROPERTY(Transient)
 	TObjectPtr<UFriendsSubsystem> FriendsSubsystem;
+	
+	// Finds a friend's list item by id
+	UPROPERTY(Transient)
+	TMap<FString, TObjectPtr<UFriendListItem>> ItemsById;
 };
